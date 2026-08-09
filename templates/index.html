@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Invitation for Anu ❤️</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Sacramento&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Heart Animation -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="container">
+        
+        <!-- STEP 1: Welcome & Invitation -->
+        <div id="step-1" class="card active">
+            <h1 class="glow-text">Welcome Anu! 💕</h1>
+            <p class="subtitle">Sartaj is inviting you for a Special Date! ✨</p>
+            
+            <div class="gif-container">
+                <img src="https://media.giphy.com/media/c76IJLufpNwSULPk77/giphy.gif" alt="Cute Love GIF">
+            </div>
+
+            <h2>Will you go on a Date with me? 🌹</h2>
+            
+            <div class="btn-group">
+                <button id="yesBtn" onclick="acceptInvitation()">YES! 💖</button>
+                <button id="noBtn" onmouseover="moveNoButton()" onclick="moveNoButton()">NO 😜</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: Date & Food Selection -->
+        <div id="step-2" class="card">
+            <h1 class="glow-text">Yay! I knew it! 🥰</h1>
+            <p class="subtitle">आता आपली परफेक्ट डेट प्लॅन करूया...</p>
+
+            <form id="dateForm">
+                <div class="form-group">
+                    <label>📅 आपण कधी जायचे? (Select Date & Time):</label>
+                    <input type="datetime-local" id="dateInput" required>
+                </div>
+
+                <div class="form-group">
+                    <label>🍕 तुला आज काय खायला आवडेल? (Select Food):</label>
+                    <div class="checkbox-grid">
+                        <label class="food-item"><input type="checkbox" name="food" value="Pizza 🍕"> Pizza 🍕</label>
+                        <label class="food-item"><input type="checkbox" name="food" value="Burger 🍔"> Burger 🍔</label>
+                        <label class="food-item"><input type="checkbox" name="food" value="Ice Cream 🍦"> Ice Cream 🍦</label>
+                        <label class="food-item"><input type="checkbox" name="food" value="Pasta 🍝"> Pasta 🍝</label>
+                        <label class="food-item"><input type="checkbox" name="food" value="Cold Coffee ☕"> Cold Coffee ☕</label>
+                        <label class="food-item"><input type="checkbox" name="food" value="Momos 🥟"> Momos 🥟</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>💌 सरताजसाठी काही खास मेसेज किंवा विश? (Optional):</label>
+                    <textarea id="noteInput" placeholder="इथे तुझा मेसेज लिहू शकतेस..." rows="3"></textarea>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="submitPlan()">Lock Our Date! 🔒❤️</button>
+            </form>
+        </div>
+
+        <!-- STEP 3: Final Celebration -->
+        <div id="step-3" class="card">
+            <h1 class="glow-text">It's a Date! 🎉💖</h1>
+            <p class="subtitle">I'm waiting for you, my love! - Sartaj</p>
+            
+            <div class="gif-container">
+                <img src="https://media.giphy.com/media/MDJ9Ibvh5Q5Z6/giphy.gif" alt="Love Hug GIF">
+            </div>
+
+            <div id="summary" class="summary-box"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Start Music & Move to Step 2
+        function acceptInvitation() {
+            const audio = document.getElementById('bgMusic');
+            audio.play().catch(e => console.log("Audio play blocked"));
+            nextStep(2);
+        }
+
+        // Move "NO" button
+        function moveNoButton() {
+            const noBtn = document.getElementById('noBtn');
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 50);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 50);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        // Switch Steps
+        function nextStep(step) {
+            document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+        }
+
+        // Submit Form Data & Launch Heart Confetti
+        function submitPlan() {
+            const dateVal = document.getElementById('dateInput').value;
+            const noteVal = document.getElementById('noteInput').value;
+            const selectedFoods = Array.from(document.querySelectorAll('input[name="food"]:checked'))
+                                       .map(cb => cb.value);
+
+            if (!dateVal) {
+                alert("प्लीज Date निवडा ना! ❤️");
+                return;
+            }
+
+            const payload = {
+                date: dateVal,
+                food: selectedFoods.length > 0 ? selectedFoods : ["Surprise Food 🎁"],
+                note: noteVal || "No secret note"
+            };
+
+            fetch('/save-date', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('summary').innerHTML = `
+                    <p>📅 <strong>Date:</strong> ${new Date(dateVal).toLocaleString()}</p>
+                    <p>😋 <strong>Menu:</strong> ${payload.food.join(', ')}</p>
+                    ${noteVal ? `<p>💌 <strong>Message:</strong> "${noteVal}"</p>` : ''}
+                `;
+                nextStep(3);
+
+                // Heart Confetti
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
